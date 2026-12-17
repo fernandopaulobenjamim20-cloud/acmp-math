@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#123b6d" />
+  <title>ACMP Math Calculator</title>
+
+  <style>
+    :root {
+      --azul: #123b6d;
+      --azul-claro: #eaf3ff;
+      --dourado: #f2b134;
+      --texto: #172033;
+      --cinzento: #667085;
+      --fundo: #f4f7fb;
+      --branco: #ffffff;
+      --erro: #b42318;
+      --sucesso: #087443;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--texto);
+      background: linear-gradient(180deg, #eaf3ff 0%, var(--fundo) 45%);
+    }
+
+    header {
+      padding: 28px 20px;
+      color: white;
+      text-align: center;
+      background: var(--azul);
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 15px;
+    }
+
+    main {
+      width: min(100% - 32px, 680px);
+      margin: 24px auto 40px;
+    }
+
+    .cartao {
+      padding: 22px;
+      margin-bottom: 18px;
+      background: var(--branco);
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(18, 59, 109, 0.1);
+    }
+
+    .cartao h2 {
+      margin-top: 0;
+      color: var(--azul);
+      font-size: 20px;
+    }
+
+    .campos {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    input,
+    select,
+    button {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 10px;
+      font-size: 17px;
+    }
+
+    input,
+    select {
+      padding: 10px;
+      color: var(--texto);
+      border: 1px solid #cbd5e1;
+      background: white;
+    }
+
+    .simbolo {
+      padding-bottom: 12px;
+      color: var(--dourado);
+      font-size: 28px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .acoes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      padding: 12px 16px;
+      border: 0;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      background: var(--azul);
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.secundario {
+      color: var(--azul);
+      border: 1px solid var(--azul);
+      background: white;
+    }
+
+    #resultado {
+      display: none;
+    }
+
+    .resposta {
+      padding: 18px;
+      border-left: 5px solid var(--dourado);
+      border-radius: 10px;
+      background: var(--azul-claro);
+    }
+
+    .resposta .valor {
+      margin: 5px 0 0;
+      color: var(--azul);
+      font-size: 30px;
+      font-weight: bold;
+    }
+
+    .passos {
+      margin-top: 18px;
+      padding-left: 20px;
+      line-height: 1.7;
+    }
+
+    .passos li {
+      margin-bottom: 7px;
+    }
+
+    .mensagem {
+      display: none;
+      padding: 14px;
+      margin-top: 15px;
+      color: var(--erro);
+      border-radius: 10px;
+      background: #fef3f2;
+    }
+
+    .rodape {
+      color: var(--cinzento);
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      header h1 {
+        font-size: 24px;
+      }
+
+      .campos {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .simbolo {
+        padding: 0;
+      }
+
+      .acoes {
+        grid-template-columns: 1fr;
+      }
+
+      .cartao {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>ACMP Math Calculator</h1>
+    <p>Aprender Matemática passo a passo</p>
+  </header>
+
+  <main>
+    <section class="cartao">
+      <h2>Resolver uma operação</h2>
+
+      <div class="campos">
+        <div>
+          <label for="numero1">Primeiro número</label>
+          <input id="numero1" type="number" step="any" placeholder="Ex.: 24" />
+        </div>
+
+        <div>
+          <label for="operacao">Operação</label>
+          <select id="operacao">
+            <option value="+">Adição (+)</option>
+            <option value="-">Subtração (−)</option>
+            <option value="*">Multiplicação (×)</option>
+            <option value="/">Divisão (÷)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="numero2">Segundo número</label>
+          <input id="numero2" type="number" step="any" placeholder="Ex.: 6" />
+        </div>
+      </div>
+
+      <div class="acoes">
+        <button onclick="calcular()">Calcular</button>
+        <button class="secundario" onclick="limpar()">Limpar</button>
+      </div>
+
+      <div id="mensagem" class="mensagem"></div>
+    </section>
+
+    <section id="resultado" class="cartao">
+      <h2>Resultado</h2>
+
+      <div class="resposta">
+        <div id="expressao"></div>
+        <div id="valor" class="valor"></div>
+      </div>
+
+      <h2>Explicação passo a passo</h2>
+      <ol id="passos" class="passos"></ol>
+    </section>
+
+    <p class="rodape">
+      ACMP Math é um projeto educativo de código aberto da Academia Científica
+      Max Planck — Angola.
+    </p>
+  </main>
+
+  <script>
+    function formatarNumero(numero) {
+      if (Number.isInteger(numero)) {
+        return numero.toString();
+      }
+
+      return Number(numero.toFixed(10)).toString();
+    }
+
+    function mostrarMensagem(texto) {
+      const mensagem = document.getElementById("mensagem");
+      mensagem.textContent = texto;
+      mensagem.style.display = "block";
+    }
+
+    function esconderMensagem() {
+      document.getElementById("mensagem").style.display = "none";
+    }
+
+    function calcular() {
+      esconderMensagem();
+
+      const numero1Texto = document.getElementById("numero1").value;
+      const numero2Texto = document.getElementById("numero2").value;
+      const operacao = document.getElementById("operacao").value;
+
+      if (numero1Texto === "" || numero2Texto === "") {
+        mostrarMensagem("Por favor, introduz os dois números.");
+        return;
+      }
+
+      const numero1 = Number(numero1Texto);
+      const numero2 = Number(numero2Texto);
+
+      if (!Number.isFinite(numero1) || !Number.isFinite(numero2)) {
+        mostrarMensagem("Introduz números válidos.");
+        return;
+      }
+
+      if (operacao === "/" && numero2 === 0) {
+        mostrarMensagem("Não é possível dividir um número por zero.");
+        return;
+      }
+
+      let resultado;
+      let passos = [];
+
+      if (operacao === "+") {
+        resultado = numero1 + numero2;
+
+        passos = [
+          `Temos os números ${formatarNumero(numero1)} e ${formatarNumero(numero2)}.`,
+          "Na adição, juntamos as duas quantidades.",
+          `${formatarNumero(numero1)} + ${formatarNumero(numero2)} = ${formatarNumero(resultado)}.`
+        ];
+      }
+
+      if (operacao === "-") {
+        resultado = numero1 - numero2;
+
+        passos = [
+          `Começamos com ${formatarNumero(numero1)}.`,
+          `Retiramos ${formatarNumero(numero2)} desse valor.`,
+          `${formatarNumero(numero1)} − ${formatarNumero(numero2)} = ${formatarNumero(resultado)}.`
+        ];
+      }
+
+      if (operacao === "*") {
+        resultado = numero1 * numero2;
+
+        passos = [
+          `Multiplicamos ${formatarNumero(numero1)} por ${formatarNumero(numero2)}.`,
+          `A multiplicação pode ser entendida como uma adição repetida.`,
+          `${formatarNumero(numero1)} × ${formatarNumero(numero2)} = ${formatarNumero(resultado)}.`
+        ];
+      }
+
+      if (operacao === "/") {
+        resultado = numero1 / numero2;
+
+        passos = [
+          `Dividimos ${formatarNumero(numero1)} em ${formatarNumero(numero2)} partes iguais.`,
+          `Procuramos o número que multiplicado por ${formatarNumero(numero2)} resulta em ${formatarNumero(numero1)}.`,
+          `${formatarNumero(numero1)} ÷ ${formatarNumero(numero2)} = ${formatarNumero(resultado)}.`
+        ];
+      }
+
+      document.getElementById("expressao").textContent =
+        `${formatarNumero(numero1)} ${operacao === "*" ? "×" : operacao === "/" ? "÷" : operacao} ${formatarNumero(numero2)}`;
+
+      document.getElementById("valor").textContent =
+        formatarNumero(resultado);
+
+      const listaPassos = document.getElementById("passos");
+      listaPassos.innerHTML = "";
+
+      passos.forEach(function (passo) {
+        const item = document.createElement("li");
+        item.textContent = passo;
+        listaPassos.appendChild(item);
+      });
+
+      document.getElementById("resultado").style.display = "block";
+      document.getElementById("resultado").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+
+    function limpar() {
+      document.getElementById("numero1").value = "";
+      document.getElementById("numero2").value = "";
+      document.getElementById("operacao").value = "+";
+      document.getElementById("resultado").style.display = "none";
+      esconderMensagem();
+    }
+  </script>
+</body>
+</html>
